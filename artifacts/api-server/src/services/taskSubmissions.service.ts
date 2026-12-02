@@ -71,17 +71,21 @@ export class TaskSubmissionsService {
       },
     });
     if (!taskObj) {
-      throw new NotFoundError("Task not found");
+      throw new NotFoundError("Task not found", "TASK_NOT_FOUND");
     }
 
     if (user.role === "DOCTOR") {
       const doctor = await prisma.doctor.findUnique({ where: { userId: user.id } });
       if (!doctor) {
-        throw new AuthorizationError("Only doctors can perform this action");
+        throw new AuthorizationError(
+          "Only doctors can perform this action",
+          "TASK_DOCTOR_PROFILE_REQUIRED",
+        );
       }
       if (taskObj.doctorId !== doctor.id) {
         throw new AuthorizationError(
           "Access denied: You did not create this task",
+          "TASK_CREATOR_REQUIRED",
         );
       }
     }
@@ -93,19 +97,19 @@ export class TaskSubmissionsService {
     } | undefined;
     if (courseScope && Object.keys(courseScope).length) {
       if (courseScope.id === -1) {
-        throw new AuthorizationError("Access denied");
+        throw new AuthorizationError("Access denied", "TASK_SCOPE_ACCESS_DENIED");
       }
       if (
         courseScope.department &&
         taskObj.course.department?.collegeId !== courseScope.department.collegeId
       ) {
-        throw new AuthorizationError("Access denied");
+        throw new AuthorizationError("Access denied", "TASK_SCOPE_ACCESS_DENIED");
       }
       if (
         courseScope.departmentId &&
         taskObj.course.departmentId !== courseScope.departmentId
       ) {
-        throw new AuthorizationError("Access denied");
+        throw new AuthorizationError("Access denied", "TASK_SCOPE_ACCESS_DENIED");
       }
     }
 

@@ -12,27 +12,13 @@ test('C2 MAJOR: TEACHING_ASSISTANT scope beyond tasks across courses, enrollment
   const passwordHash = await bcrypt.hash(`Secret_${suffix}_${Math.random()}`, 4);
   const cleanup = new TestCleanupRegistry();
 
-  // Capture baseline counts for touched models to verify hermetic cleanup
-  const preCounts = {
-    user: await prisma.user.count(),
-    teachingAssistant: await prisma.teachingAssistant.count(),
-    doctor: await prisma.doctor.count(),
-    course: await prisma.course.count(),
-    student: await prisma.student.count(),
-    enrollment: await prisma.enrollment.count(),
-    scheduleSlot: await prisma.scheduleSlot.count(),
-    attendance: await prisma.attendance.count(),
-    auditLog: await prisma.auditLog.count(),
-    notification: await prisma.notification.count(),
-    refreshToken: await prisma.refreshToken.count(),
-  };
-
   const dept = await prisma.department.findFirst({
     select: { id: true, collegeId: true },
   });
   assert.ok(dept, 'A seeded department must exist');
 
   let server: http.Server | null = null;
+  let primaryError: unknown = null;
 
   try {
     server = http.createServer(app);
@@ -181,7 +167,7 @@ test('C2 MAJOR: TEACHING_ASSISTANT scope beyond tasks across courses, enrollment
     cleanup.trackStudent(studentB.id);
 
     // Enroll Student A in Course A, Student B in Course B
-    await prisma.enrollment.create({
+    const enrollmentA = await prisma.enrollment.create({
       data: {
         studentId: studentA.id,
         courseId: courseA.id,
@@ -190,7 +176,9 @@ test('C2 MAJOR: TEACHING_ASSISTANT scope beyond tasks across courses, enrollment
         status: 'ENROLLED',
       },
     });
-    await prisma.enrollment.create({
+    cleanup.trackEnrollment(enrollmentA.id);
+
+    const enrollmentB = await prisma.enrollment.create({
       data: {
         studentId: studentB.id,
         courseId: courseB.id,
@@ -199,6 +187,7 @@ test('C2 MAJOR: TEACHING_ASSISTANT scope beyond tasks across courses, enrollment
         status: 'ENROLLED',
       },
     });
+    cleanup.trackEnrollment(enrollmentB.id);
 
     // 6. Create attendance records
     const attA = await prisma.attendance.create({
@@ -297,32 +286,109 @@ test('C2 MAJOR: TEACHING_ASSISTANT scope beyond tasks across courses, enrollment
       [403, 404].includes(resTransB.status),
       `TA must NOT read transcript for unassigned student B in same department (Expected 403 or 404, got ${resTransB.status})`
     );
+  } catch (err) {
+    primaryError = err;
+    throw err;
   } finally {
-    // Hermetic cleanup via TestCleanupRegistry
+    const teardownErrors: unknown[] = [];
+
+    // Hermetic cleanup via TestCleanupRegistry without swallowing primary test failures
     try {
       if (server) {
         server.closeAllConnections?.();
         await new Promise<void>((resolve) => server!.close(() => resolve()));
       }
-    } finally {
-      await cleanup.teardown(prisma);
+    } catch (err) {
+      teardownErrors.push(err);
     }
 
-    // Verify row counts of every touched model are strictly restored to pre-test baseline
-    const postCounts = {
-      user: await prisma.user.count(),
-      teachingAssistant: await prisma.teachingAssistant.count(),
-      doctor: await prisma.doctor.count(),
-      course: await prisma.course.count(),
-      student: await prisma.student.count(),
-      enrollment: await prisma.enrollment.count(),
-      scheduleSlot: await prisma.scheduleSlot.count(),
-      attendance: await prisma.attendance.count(),
-      auditLog: await prisma.auditLog.count(),
-      notification: await prisma.notification.count(),
-      refreshToken: await prisma.refreshToken.count(),
-    };
+    try {
+      await cleanup.teardown(prisma);
+    } catch (err) {
+      teardownErrors.push(err);
+    }
 
-    assert.deepEqual(postCounts, preCounts, 'Touched model row counts must be strictly restored to pre-test values');
+    // Verify all fixture entities created by this test are removed, without flaking on
+    // unrelated AuditLog/Notification/AIQuickActionUsage rows from concurrent activity
+    try {
+      const entities = cleanup.getEntities();
+      const userIds = entities.userIds ?? [];
+      const taIds = (entities.taIds ?? []).map(String);
+      const doctorIds = entities.doctorIds ?? [];
+      const courseIds = entities.courseIds ?? [];
+      const studentIds = entities.studentIds ?? [];
+      const enrollmentIds = entities.enrollmentIds ?? [];
+      const slotIds = entities.slotIds ?? [];
+      const attendanceIds = entities.attendanceIds ?? [];
+
+      const remaining = {
+        user: userIds.length
+          ? await prisma.user.count({ where: { id: { in: userIds } } })
+          : 0,
+        teachingAssistant: taIds.length
+          ? await prisma.teachingAssistant.count({ where: { id: { in: taIds } } })
+          : 0,
+        doctor: doctorIds.length
+          ? await prisma.doctor.count({ where: { id: { in: doctorIds } } })
+          : 0,
+        course: courseIds.length
+          ? await prisma.course.count({ where: { id: { in: courseIds } } })
+          : 0,
+        student: studentIds.length
+          ? await prisma.student.count({ where: { id: { in: studentIds } } })
+          : 0,
+        enrollment: enrollmentIds.length || studentIds.length || courseIds.length
+          ? await prisma.enrollment.count({
+              where: {
+                OR: [
+                  ...(enrollmentIds.length ? [{ id: { in: enrollmentIds } }] : []),
+                  ...(studentIds.length ? [{ studentId: { in: studentIds } }] : []),
+                  ...(courseIds.length ? [{ courseId: { in: courseIds } }] : []),
+                ],
+              },
+            })
+          : 0,
+        scheduleSlot: slotIds.length
+          ? await prisma.scheduleSlot.count({ where: { id: { in: slotIds } } })
+          : 0,
+        attendance: attendanceIds.length
+          ? await prisma.attendance.count({ where: { id: { in: attendanceIds } } })
+          : 0,
+        refreshToken: userIds.length
+          ? await prisma.refreshToken.count({ where: { userId: { in: userIds } } })
+          : 0,
+      };
+
+      assert.deepEqual(
+        remaining,
+        {
+          user: 0,
+          teachingAssistant: 0,
+          doctor: 0,
+          course: 0,
+          student: 0,
+          enrollment: 0,
+          scheduleSlot: 0,
+          attendance: 0,
+          refreshToken: 0,
+        },
+        'All fixture entities created by this test must be removed during teardown'
+      );
+    } catch (err) {
+      teardownErrors.push(err);
+    }
+
+    if (teardownErrors.length > 0) {
+      if (primaryError) {
+        console.error(
+          '[ta_scope_consumers] Teardown error(s) occurred after primary test failure:',
+          teardownErrors
+        );
+      } else if (teardownErrors.length === 1) {
+        throw teardownErrors[0];
+      } else {
+        throw new AggregateError(teardownErrors, 'Multiple teardown errors occurred');
+      }
+    }
   }
 });

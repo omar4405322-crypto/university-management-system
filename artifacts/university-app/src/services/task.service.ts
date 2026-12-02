@@ -94,20 +94,59 @@ const taskService = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(blobUrl);
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: unknown; status?: number } };
-      if (axiosErr?.response?.data instanceof Blob) {
+      const axiosErr = err as {
+        data?: unknown;
+        response?: { data?: unknown; status?: number };
+        status?: number;
+      };
+      const errorBlob =
+        axiosErr?.response?.data instanceof Blob
+          ? axiosErr.response.data
+          : axiosErr?.data instanceof Blob
+          ? axiosErr.data
+          : null;
+      const errorStatus = axiosErr?.response?.status ?? axiosErr?.status;
+      if (errorBlob) {
+        let parsed: {
+          message?: string;
+          error?: string;
+          code?: string;
+        } | null = null;
         try {
-          const text = await (axiosErr.response.data as Blob).text();
-          const parsed = JSON.parse(text) as { message?: string; error?: string };
+          const text = await errorBlob.text();
+          const candidate = JSON.parse(text) as unknown;
+          if (candidate && typeof candidate === 'object') {
+            parsed = candidate as {
+              message?: string;
+              error?: string;
+              code?: string;
+            };
+          }
+        } catch {
+          // Non-JSON error blob; fall through to rethrow the original error.
+        }
+        if (parsed) {
           const msg =
             parsed.message ||
             parsed.error ||
-            `Download failed with status ${axiosErr.response.status}`;
-          const error = new Error(msg);
-          (error as any).status = axiosErr.response.status;
+            `Download failed with status ${errorStatus}`;
+          const error = new Error(msg) as Error & {
+            status?: number;
+            code?: string;
+            rawMessage?: string;
+            data?: { code: string; message?: string };
+          };
+          error.status = errorStatus;
+          if (typeof parsed.code === 'string' && parsed.code.trim()) {
+            const trimmedCode = parsed.code.trim();
+            error.code = trimmedCode;
+            error.rawMessage = parsed.message;
+            error.data = {
+              code: trimmedCode,
+              message: parsed.message,
+            };
+          }
           throw error;
-        } catch (e: unknown) {
-          if (e instanceof Error && e.message && !e.message.includes('JSON')) throw e;
         }
       }
       throw err;

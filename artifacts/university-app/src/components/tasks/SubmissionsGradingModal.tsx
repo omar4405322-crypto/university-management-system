@@ -11,7 +11,6 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import Modal from '../ui/Modal';
 import Badge from '../ui/badge';
 import Button from '../ui/button';
@@ -28,11 +27,13 @@ import { MAX_TASK_FEEDBACK_LENGTH } from '../../utils/taskDeadline.utils';
 import { hasCapability } from '../../config/capabilities';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { useTabListKeyboard } from '../../hooks/useTabListKeyboard';
 import submissionSimilarityService, {
   type SubmissionSimilarityFlagItem,
 } from '../../services/submissionSimilarity.service';
 import { SimilarityFlagsPanel } from './SimilarityFlagsPanel';
+import { localizeApiError } from '../../utils/apiErrorCode';
 
 type StudentT = {
   id: number;
@@ -139,7 +140,8 @@ const SubmissionRow = memo(function SubmissionRowImpl({
   onGradeSaved,
   onConflict,
 }: SubmissionRowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { error: showErrorToast } = useToast();
   const sub = row.submission;
   const [score, setScore] = useState<string>(
     sub && sub.score != null ? String(sub.score) : ''
@@ -157,17 +159,17 @@ const SubmissionRow = memo(function SubmissionRowImpl({
       await taskService.downloadSubmission(taskId, s.id, s.fileName || undefined);
     } catch (err: unknown) {
       const axiosErr = err as { status?: number; message?: string };
-      const msg =
+      const fallback =
         axiosErr?.status === 404
           ? t('tasks.downloadNotFound', 'Submission file not found')
           : axiosErr?.status === 403
           ? t('errors.forbidden', 'You do not have permission to perform this action.')
           : axiosErr?.message || t('tasks.downloadFailed', 'Failed to download submission');
-      toast.error(msg);
+      showErrorToast(localizeApiError(err, t, i18n.language, fallback));
     } finally {
       setDownloading(false);
     }
-  }, [taskId, downloading, t]);
+  }, [taskId, downloading, t, i18n.language, showErrorToast]);
 
   // Keep row controlled state in sync if the row's submission changes externally
   useEffect(() => {
@@ -218,15 +220,19 @@ const SubmissionRow = memo(function SubmissionRowImpl({
         );
 
         if (is409) {
-          setSaveError(
-            t(
-              'tasks.gradeConflictError',
-              'The task submission changed while it was being graded. Reload the latest revision and retry.'
-            )
+          const fallback = t(
+            'tasks.gradeConflictError',
+            'The task submission changed while it was being graded. Reload the latest revision and retry.'
           );
+          setSaveError(localizeApiError(res?.error, t, i18n.language, fallback));
           onConflict?.();
         } else {
-          setSaveError(res?.message || t('tasks.saveGradeError', 'Failed to save grade'));
+          const localizedMessage = localizeApiError(res?.error, t, i18n.language, '');
+          if (localizedMessage) {
+            setSaveError(localizedMessage);
+          } else {
+            setSaveError(res?.message || t('tasks.saveGradeError', 'Failed to save grade'));
+          }
         }
       }
     } catch (err: unknown) {
@@ -241,7 +247,7 @@ const SubmissionRow = memo(function SubmissionRowImpl({
         onConflict?.();
       }
 
-      const msg = is409
+      const fallback = is409
         ? t(
             'tasks.gradeConflictError',
             'The task submission changed while it was being graded. Reload the latest revision and retry.'
@@ -251,11 +257,12 @@ const SubmissionRow = memo(function SubmissionRowImpl({
         : err instanceof Error
         ? err.message
         : t('tasks.saveGradeError', 'Failed to save grade');
+      const msg = localizeApiError(err, t, i18n.language, fallback);
       setSaveError(msg);
     } finally {
       setSaving(false);
     }
-  }, [row.submission, saving, scoreError, taskId, parsedScore, feedback, onGradeSaved, onConflict, t]);
+  }, [row.submission, saving, scoreError, taskId, parsedScore, feedback, onGradeSaved, onConflict, t, i18n.language]);
 
   let statusBadgeVariant: 'success' | 'warning' | 'neutral' | 'danger' | 'info' = 'neutral';
   let statusBadgeLabel = '';
@@ -455,7 +462,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { isRTL } = useLanguage();
+  const { isRTL, language } = useLanguage();
   const tabKeyboard = useTabListKeyboard({ isRTL });
   const canViewSimilarityFlags = hasCapability(user?.role, 'tasks.similarityFlags');
 
@@ -509,9 +516,26 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
           setRows([]);
           setPagination(null);
           setSummary(null);
+          if (res?.message || res?.error) {
+            setError(
+              localizeApiError(
+                res?.error,
+                tRef.current,
+                languageRef.current,
+                res?.message || 'Failed to load submissions'
+              )
+            );
+          }
         }
       } catch (e: any) {
-        setError(e?.message ?? 'Failed to load submissions');
+        setError(
+          localizeApiError(
+            e,
+            tRef.current,
+            languageRef.current,
+            e?.message ?? 'Failed to load submissions'
+          )
+        );
         setRows([]);
       } finally {
         if (showLoading) setLoading(false);
@@ -526,6 +550,8 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
 
   const tRef = React.useRef(t);
   tRef.current = t;
+  const languageRef = React.useRef(language);
+  languageRef.current = language;
   const activeOpenTaskRef = React.useRef<string | number | null>(null);
 
   const fetchSimilarityFlags = useCallback(async () => {
@@ -540,9 +566,14 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
     } else {
       setSimilarityFlags([]);
       setFlagsError(
-        res.status === 403
-          ? tRef.current('errors.forbidden')
-          : res.message || tRef.current('tasks.similarityFlags.loadError')
+        localizeApiError(
+          res.error,
+          tRef.current,
+          languageRef.current,
+          res.status === 403
+            ? tRef.current('errors.forbidden')
+            : res.message || tRef.current('tasks.similarityFlags.loadError')
+        )
       );
     }
     setFlagsLoading(false);

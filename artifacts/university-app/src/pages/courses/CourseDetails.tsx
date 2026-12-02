@@ -38,6 +38,7 @@ import { CourseTasksTab } from "./components/CourseTasksTab";
 import { CreateTaskModal } from "./components/CourseTaskModals";
 import { TaskSubmitModal } from "../tasks/components/TaskSubmitModal";
 import { getTaskSubmissionConflictKey } from "../../utils/taskSubmissionError";
+import { localizeApiError } from "../../utils/apiErrorCode";
 import type {
   CourseDetailsData,
   CourseMaterial,
@@ -576,7 +577,9 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
       );
       fetchCourseDetails();
     } else {
-      throw new Error(res.message || "Failed to create task");
+      const fallback =
+        res.message || t("tasks.createError", "Failed to create task");
+      throw new Error(localizeApiError(res.error, t, i18n.language, fallback));
     }
   };
 
@@ -594,20 +597,28 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         fetchCourseMySubmissions();
       } else {
         const conflictKey = getTaskSubmissionConflictKey(result);
-        const errorMsg = conflictKey
+        const fallback = conflictKey
           ? t(conflictKey)
           : result.status === 403
           ? t("errors.forbidden", "You do not have permission to perform this action.")
           : result.status === 400
           ? result.message || t("tasks.invalidFile", "Invalid file submission")
           : result.message || t("tasks.submitError", "Error submitting task");
+        const errorMsg = localizeApiError(
+          result.error,
+          t,
+          i18n.language,
+          fallback
+        );
         showToast(errorMsg, "error");
       }
     } catch (error: any) {
-      showToast(
+      const fallback =
         error?.response?.data?.message ||
-          error?.message ||
-          t("tasks.submitError", "Error submitting task"),
+        error?.message ||
+        t("tasks.submitError", "Error submitting task");
+      showToast(
+        localizeApiError(error, t, i18n.language, fallback),
         "error"
       );
     }

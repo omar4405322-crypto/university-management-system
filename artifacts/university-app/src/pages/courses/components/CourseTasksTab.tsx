@@ -8,13 +8,14 @@ import {
   FileUp,
   MessageSquare,
 } from "lucide-react";
-import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { useToast } from "../../../context/ToastContext";
 import Button from "../../../components/ui/button";
 import Badge from "../../../components/ui/badge";
 import { isTaskPastDue } from "../../../utils/taskDeadline.utils";
 import taskService from "../../../services/task.service";
 import { formatTaskFileSize } from "../../../utils/taskSubmissionUrl";
+import { localizeApiError } from "../../../utils/apiErrorCode";
 import type { CourseTask, CourseStudentSubmission } from "../types";
 
 export interface CourseTasksTabProps {
@@ -40,7 +41,8 @@ export const CourseTasksTab: React.FC<CourseTasksTabProps> = ({
   onSubmitTask,
   onViewSubmissions,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { error: showErrorToast } = useToast();
 
   return (
     <div className="space-y-6">
@@ -163,13 +165,13 @@ export const CourseTasksTab: React.FC<CourseTasksTabProps> = ({
                                 await taskService.downloadSubmission(task.id, my.id, my.fileName || undefined);
                               } catch (err: unknown) {
                                 const axiosErr = err as { status?: number; message?: string };
-                                const msg =
+                                const fallback =
                                   axiosErr?.status === 404
                                     ? t('tasks.downloadNotFound', 'Submission file not found')
                                     : axiosErr?.status === 403
                                     ? t('errors.forbidden', 'You do not have permission to perform this action.')
                                     : axiosErr?.message || t('tasks.downloadFailed', 'Failed to download submission');
-                                toast.error(msg);
+                                showErrorToast(localizeApiError(err, t, i18n.language, fallback));
                               }
                             }}
                             aria-label={t('tasks.downloadSubmissionAria', { name: my.fileName, defaultValue: `Download ${my.fileName}` })}

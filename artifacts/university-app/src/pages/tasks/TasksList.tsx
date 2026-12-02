@@ -4,15 +4,13 @@ import taskService, { GetTasksParams } from "../../services/task.service";
 import coursesService from "../../services/courses.service";
 import SubmissionsGradingModal from "../../components/tasks/SubmissionsGradingModal";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import { useTranslation } from "react-i18next";
 import {
   ClipboardList,
   Plus,
   RotateCw,
   Loader2,
-  X,
-  AlertCircle,
-  CheckCircle,
 } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
@@ -31,6 +29,7 @@ import { TasksTable } from "./components/TasksTable";
 import { TasksKpiStats } from "./components/TasksKpiStats";
 import { hasCapability } from "../../config/capabilities";
 import { getTaskSubmissionConflictKey } from "../../utils/taskSubmissionError";
+import { localizeApiError } from "../../utils/apiErrorCode";
 
 import type {
   TaskItem,
@@ -46,6 +45,7 @@ export function TasksList() {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const { user } = useAuth();
+  const { showToast } = useToast();
   const canManageStaffTasks =
     user?.role === "DOCTOR" ||
     user?.role === "ADMIN" ||
@@ -127,9 +127,6 @@ export function TasksList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: string } | null>(
-    null,
-  );
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showSubmissionsModal, setShowSubmissionsModal] = useState(false);
@@ -145,11 +142,6 @@ export function TasksList() {
   const [selectedIds, setSelectedIds] = useState<Set<string | number>>(
     new Set(),
   );
-
-  const showToast = (message: string, type = "info") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3500);
-  };
 
   const isOverdue = (dueDate: string | Date | null | undefined) => isTaskPastDue(dueDate);
 
@@ -188,10 +180,17 @@ export function TasksList() {
             },
           );
         } else {
-          throw new Error(result.message || t("errors.serverError", "Failed to load tasks"));
+          const fallback =
+            result.message || t("errors.serverError", "Failed to load tasks");
+          const msg = localizeApiError(result.error, t, i18n.language, fallback);
+          setError(msg);
+          showToast(msg, "error");
         }
-      } catch (err: any) {
-        const msg = err.message || t("tasks.fetchError", "Error loading tasks");
+      } catch (err: unknown) {
+        const fallback =
+          (err instanceof Error && err.message) ||
+          t("tasks.fetchError", "Error loading tasks");
+        const msg = localizeApiError(err, t, i18n.language, fallback);
         setError(msg);
         showToast(msg, "error");
       } finally {
@@ -209,6 +208,8 @@ export function TasksList() {
       yearParam,
       pageParam,
       t,
+      i18n.language,
+      showToast,
     ],
   );
 
@@ -304,8 +305,10 @@ export function TasksList() {
           setEditingTask(null);
           fetchTasks(true);
         } else {
+          const fallback =
+            result.message || t("tasks.updateError", "Error updating task");
           showToast(
-            result.message || t("tasks.updateError", "Error updating task"),
+            localizeApiError(result.error, t, i18n.language, fallback),
             "error",
           );
         }
@@ -321,19 +324,21 @@ export function TasksList() {
           setShowCreateModal(false);
           fetchTasks(true);
         } else {
+          const fallback =
+            result.message || t("tasks.createError", "Error creating task");
           showToast(
-            result.message || t("tasks.createError", "Error creating task"),
+            localizeApiError(result.error, t, i18n.language, fallback),
             "error",
           );
         }
       }
     } catch (error: any) {
-      const msg =
-        error.response?.data?.message ||
+      const fallback =
+        error?.response?.data?.message ||
         (editingTask
           ? t("tasks.updateError", "Error updating task")
           : t("tasks.createError", "Error creating task"));
-      showToast(msg, "error");
+      showToast(localizeApiError(error, t, i18n.language, fallback), "error");
     }
   };
 
@@ -358,14 +363,14 @@ export function TasksList() {
           : result.status === 403
           ? t("errors.forbidden", "You do not have permission to perform this action.")
           : result.message || t("tasks.submitError", "Error submitting task");
-        showToast(errorMsg, "error");
+        showToast(localizeApiError(result.error, t, i18n.language, errorMsg), "error");
       }
     } catch (error: any) {
-      showToast(
+      const fallback =
         error.response?.data?.message ||
-          t("tasks.submitError", "Error submitting task"),
-        "error",
-      );
+        error.message ||
+        t("tasks.submitError", "Error submitting task");
+      showToast(localizeApiError(error, t, i18n.language, fallback), "error");
     }
   };
 
@@ -374,11 +379,11 @@ export function TasksList() {
       await taskService.downloadSubmission(task.id, sub.id, sub.fileName || "submission_file");
     } catch (err: any) {
       const msg =
-        err?.status === 404
+        localizeApiError(err, t, i18n.language, err?.status === 404
           ? t("tasks.downloadNotFound", "Submission file not found")
           : err?.status === 403
           ? t("errors.forbidden", "You do not have permission to perform this action.")
-          : err?.message || t("tasks.downloadFailed", "Failed to download file");
+          : err?.message || t("tasks.downloadFailed", "Failed to download file"));
       showToast(msg, "error");
     }
   };
@@ -396,19 +401,38 @@ export function TasksList() {
         setSelectedTask(null);
         fetchTasks(true);
       } else {
+        const fallback =
+          result.message || t("tasks.deleteError", "Error deleting task");
         showToast(
-          result.message || t("tasks.deleteError", "Error deleting task"),
+          localizeApiError(result.error, t, i18n.language, fallback),
           "error",
         );
       }
     } catch (e: any) {
-      showToast(
-        e.response?.data?.message ||
-          t("tasks.deleteError", "Error deleting task"),
-        "error",
-      );
+      const fallback =
+        e?.response?.data?.message ||
+        t("tasks.deleteError", "Error deleting task");
+      showToast(localizeApiError(e, t, i18n.language, fallback), "error");
     }
   };
+
+  const handleCloseCreateModal = useCallback(() => {
+    setShowCreateModal(false);
+    setEditingTask(null);
+  }, []);
+
+  const handleCloseSubmitModal = useCallback(() => {
+    setShowSubmitModal(false);
+  }, []);
+
+  const handleCloseSubmissionsModal = useCallback(() => {
+    setShowSubmissionsModal(false);
+    fetchTasks(true);
+  }, [fetchTasks]);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    setShowDeleteConfirm(false);
+  }, []);
 
   const locale = i18n.language === "ar" ? "ar-EG" : "en-US";
 
@@ -468,31 +492,6 @@ export function TasksList() {
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      {toast && (
-        <div
-          className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs font-semibold ${
-            toast.type === "error"
-              ? "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800"
-              : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {toast.type === "error" ? (
-              <AlertCircle size={15} />
-            ) : (
-              <CheckCircle size={15} />
-            )}
-            <span>{toast.message}</span>
-          </div>
-          <button
-            onClick={() => setToast(null)}
-            className="p-1 hover:opacity-75 cursor-pointer"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
       {/* 1. SLIM PAGE HEADER */}
       <div className="page-header-row">
         <div>
@@ -719,10 +718,7 @@ export function TasksList() {
       {/* 5. MODALS */}
       <TaskModal
         isOpen={showCreateModal}
-        onClose={() => {
-          setShowCreateModal(false);
-          setEditingTask(null);
-        }}
+        onClose={handleCloseCreateModal}
         editingTask={editingTask}
         courses={courses}
         onSubmit={onCreateSubmit}
@@ -730,23 +726,20 @@ export function TasksList() {
 
       <TaskSubmitModal
         isOpen={showSubmitModal}
-        onClose={() => setShowSubmitModal(false)}
+        onClose={handleCloseSubmitModal}
         task={selectedTask}
         onSubmit={onSubmitTask}
       />
 
       <SubmissionsGradingModal
         isOpen={showSubmissionsModal}
-        onClose={() => {
-          setShowSubmissionsModal(false);
-          fetchTasks(true);
-        }}
+        onClose={handleCloseSubmissionsModal}
         task={selectedTask}
       />
 
       <TaskDeleteModal
         isOpen={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
+        onClose={handleCloseDeleteModal}
         task={selectedTask}
         onConfirmDelete={onConfirmDelete}
       />

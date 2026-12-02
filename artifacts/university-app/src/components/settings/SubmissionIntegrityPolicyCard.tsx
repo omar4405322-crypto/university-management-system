@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../ui/button';
 import Badge from '../ui/badge';
 import { useToast } from '../../context/ToastContext';
+import { localizeApiError } from '../../utils/apiErrorCode';
 import submissionIntegrityService, {
   type SubmissionIntegrityPolicy,
 } from '../../services/submissionIntegrity.service';
@@ -54,7 +55,7 @@ export function parseSimilarityThreshold(raw: string): ThresholdParseResult {
 }
 
 export function SubmissionIntegrityPolicyCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { success } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -93,14 +94,14 @@ export function SubmissionIntegrityPolicyCard() {
       );
     } else {
       setSavedPolicy(null);
-      const message =
+      const fallback =
         res.status === 403
           ? t('errors.forbidden')
           : res.message || t('errors.serverError');
-      setLoadError(message);
+      setLoadError(localizeApiError(res.error, t, i18n.language, fallback));
     }
     setLoading(false);
-  }, [t]);
+  }, [t, i18n.language]);
 
   useEffect(() => {
     void loadPolicy();
@@ -148,11 +149,11 @@ export function SubmissionIntegrityPolicyCard() {
         );
         success(t('settings.submissionIntegrity.saveSuccess'));
       } else {
-        const message =
+        const fallback =
           res.status === 403
             ? t('errors.forbidden')
             : res.message || t('errors.unexpected');
-        setSaveError(message);
+        setSaveError(localizeApiError(res.error, t, i18n.language, fallback));
       }
     } finally {
       savingRef.current = false;

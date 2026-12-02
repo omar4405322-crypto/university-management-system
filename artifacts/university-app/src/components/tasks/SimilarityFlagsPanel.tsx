@@ -14,6 +14,7 @@ import Button from '../ui/button';
 import { EmptyState } from '../ui/EmptyState';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { localizeApiError } from '../../utils/apiErrorCode';
 import submissionSimilarityService, {
   type DecideSimilarityFlagPayload,
   type SimilarityFlagDecision,
@@ -226,12 +227,19 @@ export const SimilarityFlagsPanel: React.FC<SimilarityFlagsPanelProps> = ({
             target?.focus();
           });
         } else if (res.status === 409) {
-          setConflictAlert(res.message || t('errors.conflict'));
+          setConflictAlert(
+            localizeApiError(res.error, t, language, res.message || t('errors.conflict'))
+          );
           await onRefreshFlags();
         } else {
           setCardErrors((prev) => ({
             ...prev,
-            [flag.id]: res.message || t('tasks.similarityFlags.decideError'),
+            [flag.id]: localizeApiError(
+              res.error,
+              t,
+              language,
+              res.message || t('tasks.similarityFlags.decideError')
+            ),
           }));
         }
       } finally {
@@ -245,7 +253,7 @@ export const SimilarityFlagsPanel: React.FC<SimilarityFlagsPanelProps> = ({
         }
       }
     },
-    [draftNotes, onFlagUpdated, onRefreshFlags, t, taskId, toast]
+    [draftNotes, language, onFlagUpdated, onRefreshFlags, t, taskId, toast]
   );
 
   const filterLabelKeyMap: Record<StatusFilter, string> = {
