@@ -28,7 +28,6 @@ export interface CourseOverviewTabProps {
   lecturesCount: number;
   tutorialsCount: number;
   canManageRoster: boolean;
-  isRTL: boolean;
   onAssignDoctor: () => void;
   onAssignTA: () => void;
   onUnassignDoctor: (id: number, name: string) => void;
@@ -42,7 +41,6 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
   lecturesCount,
   tutorialsCount,
   canManageRoster,
-  isRTL,
   onAssignDoctor,
   onAssignTA,
   onUnassignDoctor,
@@ -129,12 +127,8 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                 <Plus size={14} />
                 <span>
                   {assignedDoctors.length > 0
-                    ? isRTL
-                      ? "إسناد/تغيير الدكتور"
-                      : "Assign / Change Doctor"
-                    : isRTL
-                      ? "إسناد أستاذ للمقرر"
-                      : "Assign Professor"}
+                    ? t("courses.assignOrChangeDoctor")
+                    : t("courses.assignProfessor")}
                 </span>
               </Button>
             )}
@@ -153,10 +147,12 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-brand-text-primary dark:text-brand-text-main truncate text-sm">
-                          د. {doc.firstName} {doc.lastName}
+                          {t("courses.doctorNameWithPrefix", {
+                            name: `${doc.firstName} ${doc.lastName}`,
+                          })}
                         </h4>
                         <span className="bg-brand-primary-50 dark:bg-brand-primary-950/40 text-brand-brand-green-dark text-[10px] px-2 py-0.5 rounded-full font-bold border border-brand-border">
-                          أستاذ المادة
+                          {t("courses.courseProfessorBadge")}
                         </span>
                       </div>
                       {doc.doctorId && (
@@ -176,7 +172,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                         )
                       }
                       className="text-slate-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all shrink-0"
-                      title={isRTL ? "إلغاء إسناد الدكتور" : "Unassign doctor"}
+                      title={t("courses.unassignDoctorTitle")}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -203,11 +199,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                   className="bg-brand-primary-500 hover:bg-brand-primary-600 text-white text-xs font-bold rounded-xl px-4 py-2 mx-auto flex items-center gap-1.5"
                 >
                   <Plus size={14} />
-                  <span>
-                    {isRTL
-                      ? "إسناد أستاذ للمقرر الآن"
-                      : "Assign Professor Now"}
-                  </span>
+                  <span>{t("courses.assignProfessorNow")}</span>
                 </Button>
               )}
             </div>
@@ -230,12 +222,8 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                 <Plus size={14} />
                 <span>
                   {assignedTAs.length > 0
-                    ? isRTL
-                      ? "إسناد/تغيير المعيد"
-                      : "Assign / Change TA"
-                    : isRTL
-                      ? "إسناد معيد للمقرر"
-                      : "Assign TA"}
+                    ? t("courses.assignOrChangeTA")
+                    : t("courses.assignTA")}
                 </span>
               </Button>
             )}
@@ -254,10 +242,12 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-brand-text-primary dark:text-brand-text-main truncate text-sm">
-                          م. {ta.firstName} {ta.lastName}
+                          {t("courses.taNameWithPrefix", {
+                            name: `${ta.firstName} ${ta.lastName}`,
+                          })}
                         </h4>
                         <span className="bg-brand-navy-50 dark:bg-slate-700 text-brand-navy-600 dark:text-slate-200 text-[10px] px-2 py-0.5 rounded-full font-bold border border-slate-200 dark:border-slate-600">
-                          المعيد المسؤول
+                          {t("courses.assignedTABadge")}
                         </span>
                       </div>
                       {ta.employeeId && (
@@ -277,11 +267,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                         )
                       }
                       className="text-slate-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all shrink-0"
-                      title={
-                        isRTL
-                          ? "إلغاء إسناد المعيد"
-                          : "Unassign teaching assistant"
-                      }
+                      title={t("courses.unassignTATitle")}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -308,11 +294,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                   className="bg-brand-primary-500 hover:bg-brand-primary-600 text-white text-xs font-bold rounded-xl px-4 py-2 mx-auto flex items-center gap-1.5 shadow-sm"
                 >
                   <Plus size={14} />
-                  <span>
-                    {isRTL
-                      ? "إسناد معيد للمقرر الآن"
-                      : "Assign Teaching Assistant Now"}
-                  </span>
+                  <span>{t("courses.assignTANow")}</span>
                 </Button>
               )}
             </div>
@@ -331,9 +313,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
           </p>
         ) : (
           <p className="text-brand-text-muted italic text-xs">
-            {isRTL
-              ? "لا يوجد وصف متاح لهذا المقرر الدراسي حتى الآن."
-              : "No description available for this course yet."}
+            {t("courses.noDescriptionYet")}
           </p>
         )}
       </Card>
@@ -365,8 +345,8 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                     className="text-[10px]"
                   >
                     {slot.slotType === "LECTURE"
-                      ? "محاضرة"
-                      : "معمل"}
+                      ? t("courses.slotTypeLecture")
+                      : t("courses.slotTypeLab")}
                   </Badge>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-brand-text-muted font-medium">
@@ -378,7 +358,7 @@ export const CourseOverviewTab: React.FC<CourseOverviewTabProps> = ({
                 {slot.room && (
                   <div className="flex items-center gap-2 text-xs text-brand-text-muted font-medium">
                     <MapPin size={14} className="text-emerald-600" />
-                    <span>القاعة / المعمل: {slot.room}</span>
+                    <span>{t("courses.roomOrLab", { room: slot.room })}</span>
                   </div>
                 )}
               </div>

@@ -146,7 +146,7 @@ export const CourseUploadModal: React.FC<CourseUploadModalProps> = ({
                       : "bg-brand-bg-page border-brand-border text-brand-text-sub"
                   }`}
                 >
-                  📘 محاضرة (Lecture)
+                  {t("courses.categoryLecture")}
                 </button>
               )}
               <button
@@ -158,7 +158,7 @@ export const CourseUploadModal: React.FC<CourseUploadModalProps> = ({
                     : "bg-brand-bg-page border-brand-border text-brand-text-sub"
                 }`}
               >
-                📝 سكشن / تمرين (Tutorial)
+                {t("courses.categoryTutorial")}
               </button>
             </div>
           </div>
@@ -229,10 +229,10 @@ export const CourseUploadModal: React.FC<CourseUploadModalProps> = ({
                   ) : (
                     <div>
                       <p className="text-xs font-bold text-brand-text-primary dark:text-brand-text-main">
-                        اضغط هنا لاختيار ملف من جهازك
+                        {t("courses.clickToChooseFile")}
                       </p>
                       <p className="text-[10px] text-brand-text-muted mt-1">
-                        PDF, Word, PPT, Video, ZIP (حتى 50 ميجابايت)
+                        {t("courses.allowedFileFormats")}
                       </p>
                     </div>
                   )}

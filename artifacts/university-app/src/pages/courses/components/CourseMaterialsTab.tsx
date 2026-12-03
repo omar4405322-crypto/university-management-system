@@ -109,10 +109,14 @@ export const CourseMaterialsTab: React.FC<CourseMaterialsTabProps> = ({
   const getUploaderName = (uploadedBy?: CourseMaterialUploader): string => {
     if (!uploadedBy) return t("common.unknown", "Unknown");
     if (uploadedBy.doctor) {
-      return `د. ${uploadedBy.doctor.firstName} ${uploadedBy.doctor.lastName}`;
+      return t("courses.doctorNameWithPrefix", {
+        name: `${uploadedBy.doctor.firstName} ${uploadedBy.doctor.lastName}`,
+      });
     }
     if (uploadedBy.teachingAssistant) {
-      return `م. ${uploadedBy.teachingAssistant.firstName} ${uploadedBy.teachingAssistant.lastName}`;
+      return t("courses.taNameWithPrefix", {
+        name: `${uploadedBy.teachingAssistant.firstName} ${uploadedBy.teachingAssistant.lastName}`,
+      });
     }
     return uploadedBy.email || t("common.unknown", "Unknown");
   };
@@ -196,11 +200,11 @@ export const CourseMaterialsTab: React.FC<CourseMaterialsTabProps> = ({
                     <div className="flex items-center gap-1.5 shrink-0">
                       {item.isPublished === false ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                          مخفي - مسودة 🔴
+                          {t("courses.materialDraftBadge")}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          منشور للطلاب 🟢
+                          {t("courses.materialPublishedBadge")}
                         </span>
                       )}
 
@@ -211,8 +215,8 @@ export const CourseMaterialsTab: React.FC<CourseMaterialsTabProps> = ({
                             className="p-1.5 rounded-xl text-brand-text-muted hover:text-brand-primary-600 hover:bg-brand-primary-50 transition-colors"
                             title={
                               item.isPublished === false
-                                ? "نشر للطلاب"
-                                : "تغيير للمسودة وإخفاء عن الطلاب"
+                                ? t("courses.publishForStudentsTitle")
+                                : t("courses.hideAsDraftTitle")
                             }
                           >
                             {item.isPublished === false ? (
@@ -255,7 +259,7 @@ export const CourseMaterialsTab: React.FC<CourseMaterialsTabProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary-600 text-white font-bold hover:bg-brand-primary-700 transition-colors shrink-0"
                       >
-                        <ExternalLink size={14} />
+                        <ExternalLink size={14} className="rtl:-scale-x-100" />
                         <span>{t("courses.openLink")}</span>
                       </a>
                     ) : null
@@ -301,7 +305,7 @@ export const CourseMaterialsTab: React.FC<CourseMaterialsTabProps> = ({
               variant="primary"
               className="mt-4"
             >
-              <Plus size={16} className="mr-2" />
+              <Plus size={16} className="me-2" />
               {uploadButtonLabel}
             </Button>
           )}

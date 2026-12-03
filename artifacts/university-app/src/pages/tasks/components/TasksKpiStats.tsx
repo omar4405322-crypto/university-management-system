@@ -9,7 +9,6 @@ export interface TasksKpiStatsProps {
   submissionsCount: number;
   overdue: number;
   isDoctor: boolean;
-  isRTL: boolean;
 }
 
 export const TasksKpiStats: React.FC<TasksKpiStatsProps> = ({
@@ -18,7 +17,6 @@ export const TasksKpiStats: React.FC<TasksKpiStatsProps> = ({
   submissionsCount,
   overdue,
   isDoctor,
-  isRTL,
 }) => {
   const { t } = useTranslation();
 
@@ -59,7 +57,7 @@ export const TasksKpiStats: React.FC<TasksKpiStatsProps> = ({
         icon={AlertTriangle}
         color="gold"
         alert={overdue > 0}
-        alertLabel={isRTL ? "متأخر" : "Overdue"}
+        alertLabel={t("tasks.overdue", "Overdue")}
       />
     </div>
   );

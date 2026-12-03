@@ -22,7 +22,6 @@ export interface TasksCardsProps {
   canManageTasks?: boolean;
   canGrade?: boolean;
   isStudent: boolean;
-  isRTL: boolean;
   locale: string;
   isOverdue: (date: string) => boolean;
   onGrade: (task: TaskItem) => void;
@@ -41,7 +40,6 @@ export const TasksCards: React.FC<TasksCardsProps> = ({
   canManageTasks = false,
   canGrade = false,
   isStudent,
-  isRTL,
   locale,
   isOverdue,
   onGrade,
@@ -119,7 +117,7 @@ export const TasksCards: React.FC<TasksCardsProps> = ({
                   </span>
 
                   <span className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md font-mono">
-                    {task.maxScore} {isRTL ? "نقطة" : "pts"}
+                    {t("tasks.pointsShort", { points: task.maxScore })}
                   </span>
                 </div>
               </div>
@@ -190,8 +188,10 @@ export const TasksCards: React.FC<TasksCardsProps> = ({
                       {t("tasks.submissions", "Submissions")}:
                     </span>
                     <span className="font-mono font-bold text-brand-primary-600 dark:text-brand-primary-400">
-                      {subsCount} / {totalEnrolled != null ? totalEnrolled : "—"}{" "}
-                      {isRTL ? "تسليم" : "submitted"}
+                      {t("tasks.submissionsProgress", {
+                        count: subsCount,
+                        total: totalEnrolled != null ? totalEnrolled : "—",
+                      })}
                     </span>
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">

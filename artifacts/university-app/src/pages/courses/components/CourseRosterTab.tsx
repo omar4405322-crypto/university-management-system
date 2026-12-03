@@ -84,7 +84,7 @@ export const CourseRosterTab: React.FC<CourseRosterTabProps> = ({
               {filteredRoster.map((enr: any, idx: number) => {
                 const studentName =
                   `${enr.student?.firstName || ""} ${enr.student?.lastName || ""}`.trim() ||
-                  "طالب";
+                  t("roles.STUDENT");
                 return (
                   <tr
                     key={enr.id || idx}

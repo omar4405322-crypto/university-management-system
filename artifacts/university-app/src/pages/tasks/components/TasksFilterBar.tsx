@@ -27,7 +27,6 @@ export interface TasksFilterBarProps {
   courses: CourseOption[];
   isDoctor: boolean;
   totalShowing: number;
-  isRTL: boolean;
 }
 
 export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
@@ -48,7 +47,6 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
   courses,
   isDoctor,
   totalShowing,
-  isRTL,
 }) => {
   const { t } = useTranslation();
 
@@ -109,16 +107,16 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
             >
               <option value="">{t("tasks.allYears", "All Years")}</option>
               <option value="1">
-                {isRTL ? "الفرقة الأولى" : "Year 1"}
+                {t("common.year1", "Year 1")}
               </option>
               <option value="2">
-                {isRTL ? "الفرقة الثانية" : "Year 2"}
+                {t("common.year2", "Year 2")}
               </option>
               <option value="3">
-                {isRTL ? "الفرقة الثالثة" : "Year 3"}
+                {t("common.year3", "Year 3")}
               </option>
               <option value="4">
-                {isRTL ? "الفرقة الرابعة" : "Year 4"}
+                {t("common.year4", "Year 4")}
               </option>
             </select>
           </div>
@@ -134,15 +132,11 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
               <option value="">{t("tasks.allStatuses", "All Statuses")}</option>
               <option value="ACTIVE">
                 {isDoctor
-                  ? isRTL
-                    ? "قيد الانتظار"
-                    : "Active"
-                  : isRTL
-                    ? "مطلوب تسليمه"
-                    : "Due / Pending"}
+                  ? t("tasks.filterStatusActiveDoctor", "Active")
+                  : t("tasks.filterStatusDuePending", "Due / Pending")}
               </option>
               <option value="OVERDUE">
-                {isRTL ? "فات الموعد" : "Overdue"}
+                {t("tasks.filterStatusOverdue", "Overdue")}
               </option>
             </select>
           </div>
@@ -157,13 +151,13 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
             >
               <option value="">{t("tasks.sortBy", "Sort: Default")}</option>
               <option value="DUE_DATE_ASC">
-                {isRTL ? "الموعد (الأقرب أولاً)" : "Due Date (Soonest)"}
+                {t("tasks.sortDueSoonest", "Due Date (Soonest)")}
               </option>
               <option value="DUE_DATE_DESC">
-                {isRTL ? "الموعد (الأبعد أولاً)" : "Due Date (Furthest)"}
+                {t("tasks.sortDueFurthest", "Due Date (Furthest)")}
               </option>
               <option value="CREATED_AT_DESC">
-                {isRTL ? "الأحدث إضافة" : "Newest Created"}
+                {t("tasks.sortNewestCreated", "Newest Created")}
               </option>
             </select>
           </div>
@@ -177,7 +171,7 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
               className="h-8.5 px-2.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl border-rose-200 dark:border-rose-900 cursor-pointer gap-1"
             >
               <RotateCcw size={13} />
-              <span>{isRTL ? "إلغاء الفلاتر" : "Reset"}</span>
+              <span>{t("tasks.resetFiltersShort", "Reset")}</span>
             </Button>
           )}
         </div>
@@ -192,8 +186,8 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
                 ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
             }`}
-            title={isRTL ? "عرض البطاقات" : "Cards"}
-            aria-label={isRTL ? "عرض البطاقات" : "Cards View"}
+            title={t("tasks.cardsViewTitle", "Cards")}
+            aria-label={t("tasks.cardsViewAria", "Cards View")}
           >
             <LayoutGrid size={15} />
           </button>
@@ -205,8 +199,8 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
                 ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
             }`}
-            title={isRTL ? "عرض الجدول" : "Table"}
-            aria-label={isRTL ? "عرض الجدول" : "Table View"}
+            title={t("tasks.tableViewTitle", "Table")}
+            aria-label={t("tasks.tableViewAria", "Table View")}
           >
             <LayoutList size={15} />
           </button>
@@ -227,7 +221,7 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
             title={t("tasks.dueDateFrom", "Due From")}
             aria-label={t("tasks.dueDateFrom", "Due From")}
           />
-          <span>→</span>
+          <span className="inline-block rtl:rotate-180">→</span>
           <input
             type="date"
             value={dueToParam}
@@ -239,9 +233,7 @@ export const TasksFilterBar: React.FC<TasksFilterBarProps> = ({
         </div>
 
         <span>
-          {isRTL
-            ? `عرض ${totalShowing} تكليف`
-            : `Showing ${totalShowing} assignment(s)`}
+          {t("tasks.showingCount", { count: totalShowing })}
         </span>
       </div>
     </div>

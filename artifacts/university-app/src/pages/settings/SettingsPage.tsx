@@ -95,9 +95,10 @@ export function SettingsPage() {
     e.preventDefault();
     if (!accountData.firstName.trim() || !accountData.lastName.trim()) {
       showToast(
-        isRTL
-          ? "يرجى إدخال الاسم الأول واسم العائلة"
-          : "Please enter both first and last name",
+        t(
+          "settings.firstAndLastNameRequired",
+          "Please enter both first and last name",
+        ),
         "error",
       );
       return;
@@ -125,25 +126,24 @@ export function SettingsPage() {
     e.preventDefault();
     if (!passwordData.currentPassword) {
       showToast(
-        isRTL
-          ? "يرجى إدخال كلمة المرور الحالية"
-          : "Current password is required",
+        t("settings.currentPasswordRequired", "Current password is required"),
         "error",
       );
       return;
     }
     if (passwordData.newPassword.length < 8) {
       showToast(
-        isRTL
-          ? "كلمة المرور يجب أن تكون 8 أحرف على الأقل"
-          : "Password must be at least 8 characters",
+        t(
+          "settings.passwordMinLength8",
+          "Password must be at least 8 characters",
+        ),
         "error",
       );
       return;
     }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       showToast(
-        isRTL ? "كلمتا المرور غير متطابقتين" : "Passwords do not match",
+        t("settings.passwordMismatch", "Passwords do not match"),
         "error",
       );
       return;
@@ -186,25 +186,7 @@ export function SettingsPage() {
   };
 
   const roleLabel = user?.role
-    ? user.role === "SUPER_ADMIN"
-      ? isRTL
-        ? "مدير عام النظام"
-        : "Super Admin"
-      : user.role === "ADMIN"
-        ? isRTL
-          ? "مدير النظام"
-          : "System Admin"
-        : user.role === "DOCTOR"
-          ? isRTL
-            ? "عضو هيئة تدريس"
-            : "Faculty Doctor"
-          : user.role === "TEACHING_ASSISTANT"
-            ? isRTL
-              ? "مساعد تدريس"
-              : "Teaching Assistant"
-            : isRTL
-              ? "طالب جامعي"
-              : "Student"
+    ? t(`roles.${user.role}`, { defaultValue: t("roles.STUDENT") })
     : "";
 
   const tabs: Array<{
@@ -214,24 +196,24 @@ export function SettingsPage() {
   }> = [
     {
       id: "account",
-      label: isRTL ? "الحساب والبيانات" : "Account & Info",
+      label: t("settings.tabs.account", "Account & Info"),
       icon: User,
     },
     {
       id: "security",
-      label: isRTL ? "الأمان وكلمة المرور" : "Security & Password",
+      label: t("settings.tabs.security", "Security & Password"),
       icon: Shield,
     },
     {
       id: "appearance",
-      label: isRTL ? "المظهر واللغة" : "Appearance & Theme",
+      label: t("settings.tabs.appearance", "Appearance & Theme"),
       icon: Palette,
     },
     ...(isAdmin
       ? [
           {
             id: "system" as const,
-            label: isRTL ? "إعدادات النظام والجدول" : "System & Timetable",
+            label: t("settings.tabs.system", "System & Timetable"),
             icon: Sliders,
           },
         ]
@@ -268,7 +250,7 @@ export function SettingsPage() {
       {/* Modern Segmented Navigation Tabs */}
       <div
         role="tablist"
-        aria-label={isRTL ? "أقسام الإعدادات" : "Settings Sections"}
+        aria-label={t("settings.sectionsAriaLabel", "Settings Sections")}
         onKeyDown={tabKeyboard.handleKeyDown}
         className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 max-w-full w-fit overflow-x-auto"
       >
@@ -486,7 +468,10 @@ export function SettingsPage() {
                       newPassword: e.target.value,
                     })
                   }
-                  placeholder="8 أحرف على الأقل"
+                  placeholder={t(
+                    "settings.minPasswordPlaceholder8",
+                    "At least 8 characters",
+                  )}
                   aria-label={t("settings.newPassword", "New Password")}
                   className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-1.5 focus:ring-brand-primary-500 outline-none bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100"
                 />
@@ -508,7 +493,10 @@ export function SettingsPage() {
                       confirmPassword: e.target.value,
                     })
                   }
-                  placeholder="تأكيد الكلمة"
+                  placeholder={t(
+                    "settings.confirmPasswordPlaceholder",
+                    "Confirm password",
+                  )}
                   aria-label={t("settings.confirmPassword", "Confirm New Password")}
                   className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-1.5 focus:ring-brand-primary-500 outline-none bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100"
                 />
@@ -568,12 +556,8 @@ export function SettingsPage() {
                   </h3>
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {isDark
-                      ? isRTL
-                        ? "الوضع الليلي مفعل حالياً"
-                        : "Dark mode is active"
-                      : isRTL
-                        ? "الوضع النهاري مفعل حالياً"
-                        : "Light mode is active"}
+                      ? t("settings.darkModeActive", "Dark mode is active")
+                      : t("settings.lightModeActive", "Light mode is active")}
                   </p>
                 </div>
               </div>
@@ -604,8 +588,8 @@ export function SettingsPage() {
                   </h3>
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {language === "ar"
-                      ? "العربية (Arabic)"
-                      : "English (الإنجليزية)"}
+                      ? t("settings.languageArabicLabel", "Arabic")
+                      : t("settings.languageEnglishLabel", "English")}
                   </p>
                 </div>
               </div>
@@ -620,7 +604,7 @@ export function SettingsPage() {
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
-                  عربي
+                  {t("settings.languageArabicShort", "Arabic")}
                 </button>
                 <button
                   type="button"
@@ -631,7 +615,7 @@ export function SettingsPage() {
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
-                  English
+                  {t("settings.languageEnglishShort", "English")}
                 </button>
               </div>
             </div>
@@ -663,7 +647,7 @@ export function SettingsPage() {
               </p>
             </div>
             <Badge variant="primary" className="text-xs font-bold">
-              SUPER ADMIN
+              {t("settings.submissionIntegrity.superAdminOnlyBadge")}
             </Badge>
           </div>
 
@@ -686,13 +670,13 @@ export function SettingsPage() {
                     onChange={(e) => setScheduleStartTimeState(e.target.value)}
                     className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-1.5 focus:ring-brand-primary-500 outline-none bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer"
                   >
-                    <option value="07:00">07:00 AM</option>
-                    <option value="08:00">08:00 AM</option>
+                    <option value="07:00">07:00 {t("common.am", "AM")}</option>
+                    <option value="08:00">08:00 {t("common.am", "AM")}</option>
                     <option value="09:00">
-                      09:00 AM ({isRTL ? "مستحسن" : "Recommended"})
+                      09:00 {t("common.am", "AM")} ({t("settings.recommended", "Recommended")})
                     </option>
-                    <option value="10:00">10:00 AM</option>
-                    <option value="11:00">11:00 AM</option>
+                    <option value="10:00">10:00 {t("common.am", "AM")}</option>
+                    <option value="11:00">11:00 {t("common.am", "AM")}</option>
                   </select>
                 </div>
               </div>
@@ -714,11 +698,11 @@ export function SettingsPage() {
                   }
                   className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-1.5 focus:ring-brand-primary-500 outline-none bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer"
                 >
-                  <option value="3">كل 3 دقائق (Every 3 mins)</option>
-                  <option value="5">كل 5 دقائق (Every 5 mins)</option>
-                  <option value="15">كل 15 دقيقة (Every 15 mins)</option>
-                  <option value="30">كل 30 دقيقة (Every 30 mins)</option>
-                  <option value="60">كل 60 دقيقة (Every hour)</option>
+                  <option value="3">{t("settings.scheduleStep3", "Every 3 mins")}</option>
+                  <option value="5">{t("settings.scheduleStep5", "Every 5 mins")}</option>
+                  <option value="15">{t("settings.scheduleStep15", "Every 15 mins")}</option>
+                  <option value="30">{t("settings.scheduleStep30", "Every 30 mins")}</option>
+                  <option value="60">{t("settings.scheduleStep60", "Every hour")}</option>
                 </select>
               </div>
             </div>

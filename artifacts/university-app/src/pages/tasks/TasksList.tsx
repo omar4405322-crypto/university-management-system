@@ -43,7 +43,6 @@ const TASKS_PAGE_SIZE = 24;
 
 export function TasksList() {
   const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === "ar";
   const { user } = useAuth();
   const { showToast } = useToast();
   const canManageStaffTasks =
@@ -281,9 +280,10 @@ export function TasksList() {
       `assignments_selected_${new Date().toISOString().split("T")[0]}.csv`,
     );
     showToast(
-      isRTL
-        ? "تم تصدير التكليفات المحددة بنجاح"
-        : "Exported selected assignments successfully",
+      t(
+        "tasks.exportSelectedSuccess",
+        "Exported selected assignments successfully",
+      ),
       "success",
     );
   };
@@ -464,7 +464,6 @@ export function TasksList() {
           {t("tasks.statusGraded", {
             score: my.score,
             maxScore: task.maxScore,
-            defaultValue: `تم الرصد: ${my.score} / ${task.maxScore}`,
           })}
         </Badge>
       );
@@ -550,7 +549,6 @@ export function TasksList() {
         }
         overdue={kpis.overdue}
         isDoctor={Boolean(isStaff)}
-        isRTL={isRTL}
       />
 
       {/* 3. UNIFIED COMPACT FILTER TOOLBAR */}
@@ -572,7 +570,6 @@ export function TasksList() {
         courses={courses}
         isDoctor={Boolean(isStaff)}
         totalShowing={tasks.length}
-        isRTL={isRTL}
       />
 
       {/* 4. MAIN VIEW: REFINED COMPACT CARDS OR HIGH-DENSITY TABLE */}
@@ -594,12 +591,15 @@ export function TasksList() {
             icon={<ClipboardList size={36} className="text-slate-400" />}
             title={
               hasActiveFilters
-                ? (isRTL ? "لم يتم العثور على تكليفات مطابقة" : "No assignments match your criteria")
-                : t("tasks.noTasks", isRTL ? "لا توجد تكليفات بعد" : "No assignments yet")
+                ? t("tasks.noTasks", "No assignments match your criteria")
+                : t("tasks.noTasksYet", "No assignments yet")
             }
             subtitle={
               hasActiveFilters
-                ? (isRTL ? "جرب تعديل خيارات البحث أو إعادة ضبط الفلاتر." : "Try adjusting your search terms or resetting filters.")
+                ? t(
+                    "tasks.tryAdjustingFilters",
+                    "Try adjusting your search terms or resetting filters.",
+                  )
                 : isStaff
                   ? t("tasks.subtitleDoctor", "Manage student assignments, grading, and submissions.")
                   : t("tasks.subtitleStudent", "View course assignments and submit your deliverables.")
@@ -607,7 +607,7 @@ export function TasksList() {
             action={
               hasActiveFilters
                 ? {
-                    label: isRTL ? "إعادة ضبط الفلاتر" : "Reset Filters",
+                    label: t("tasks.resetFilters", "Reset Filters"),
                     onClick: clearAllFilters,
                   }
                 : canManageTasks
@@ -628,7 +628,6 @@ export function TasksList() {
           canManageTasks={Boolean(canManageStaffTasks)}
           canGrade={Boolean(canGradeTasks)}
           isStudent={Boolean(isStudent)}
-          isRTL={isRTL}
           locale={locale}
           isOverdue={isOverdue}
           onGrade={(task) => {
@@ -661,7 +660,6 @@ export function TasksList() {
           canManageTasks={Boolean(canManageStaffTasks)}
           canGrade={Boolean(canGradeTasks)}
           isStudent={Boolean(isStudent)}
-          isRTL={isRTL}
           locale={locale}
           isOverdue={isOverdue}
           onGrade={(task) => {
@@ -688,9 +686,11 @@ export function TasksList() {
       {!loading && pagination.totalPages > 1 && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800">
           <span className="text-slate-500 dark:text-slate-400">
-            {isRTL
-              ? `صفحة ${pagination.page} من ${pagination.totalPages} — ${pagination.totalCount} تكليف`
-              : `Page ${pagination.page} of ${pagination.totalPages} — ${pagination.totalCount} assignments`}
+            {t("tasks.listPagination", {
+              page: pagination.page,
+              totalPages: pagination.totalPages,
+              totalCount: pagination.totalCount,
+            })}
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -700,7 +700,7 @@ export function TasksList() {
               disabled={pagination.page <= 1}
               onClick={() => updateParam("page", String(pagination.page - 1))}
             >
-              {isRTL ? "السابق" : "Previous"}
+              {t("common.previous", "Previous")}
             </Button>
             <Button
               type="button"
@@ -709,7 +709,7 @@ export function TasksList() {
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => updateParam("page", String(pagination.page + 1))}
             >
-              {isRTL ? "التالي" : "Next"}
+              {t("common.next", "Next")}
             </Button>
           </div>
         </div>

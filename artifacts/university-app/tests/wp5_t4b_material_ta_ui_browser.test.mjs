@@ -331,7 +331,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
 
     // Course-publication toggle button must NOT render for TEACHING_ASSISTANT
     const pubToggleBtn = page.locator(
-      'button:has-text("المقرر منشور للطلاب"), button:has-text("مسودة ومخفي")'
+      'button:has-text("Published to Students"), button:has-text("Draft & Hidden (Click to Publish)")'
     );
     assert.equal(await pubToggleBtn.count(), 0, 'TA must not see course-publication toggle button');
 
@@ -473,7 +473,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
       'TA must not see delete button on LECTURE row'
     );
     assert.equal(
-      await lectureCard.locator('button[title*="نشر"], button[title*="مسودة"]').count(),
+      await lectureCard.locator('button[title="Publish to students"], button[title="Switch to draft and hide from students"]').count(),
       0,
       'TA must not see toggle button on LECTURE row'
     );
@@ -491,7 +491,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
       'TA must not see delete button on another user TUTORIAL row'
     );
     assert.equal(
-      await otherTutCard.locator('button[title*="نشر"], button[title*="مسودة"]').count(),
+      await otherTutCard.locator('button[title="Publish to students"], button[title="Switch to draft and hide from students"]').count(),
       0,
       'TA must not see toggle button on another user TUTORIAL row'
     );
@@ -500,7 +500,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
       .locator('div:has(> div > div > div > div > h4:text-is("My Own Tutorial 2"))')
       .first();
     await ownTutCard.waitFor({ state: 'visible', timeout: 5000 });
-    const ownToggleBtn = ownTutCard.locator('button[title*="نشر"], button[title*="مسودة"]');
+    const ownToggleBtn = ownTutCard.locator('button[title="Publish to students"], button[title="Switch to draft and hide from students"]');
     const ownDeleteBtn = ownTutCard.locator('button[title="Delete"]');
     assert.equal(await ownToggleBtn.count(), 1, 'TA must see toggle button on own TUTORIAL row');
     assert.equal(await ownDeleteBtn.count(), 1, 'TA must see delete button on own TUTORIAL row');
@@ -508,7 +508,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
     // Verify toggle request URL and ID types
     await ownToggleBtn.click();
     await page.waitForFunction(
-      () => document.body.innerText.includes('مخفي - مسودة'),
+      () => document.body.innerText.includes('Hidden - Draft'),
       { timeout: 5000 }
     );
     assert.equal(capturedToggles.length, 1);
@@ -551,12 +551,12 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
     await assertHtmlPrefs(page, { lang: 'en', theme: 'light' });
 
     const pubToggleBtn = page.locator(
-      'button:has-text("المقرر منشور للطلاب"), button:has-text("مسودة ومخفي")'
+      'button:has-text("Published to Students"), button:has-text("Draft & Hidden (Click to Publish)")'
     );
     assert.equal(await pubToggleBtn.count(), 1, 'Doctor must still see course-publication toggle');
     await pubToggleBtn.click();
     await page.waitForFunction(
-      () => document.body.innerText.includes('مسودة ومخفي'),
+      () => document.body.innerText.includes('Draft & Hidden (Click to Publish)'),
       { timeout: 5000 }
     );
     assert.equal(capturedCoursePubToggles.length, 1);
@@ -641,7 +641,7 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
     await assertHtmlPrefs(page, { lang: 'en', theme: 'dark' });
 
     assert.equal(
-      await page.locator('button:has-text("المقرر منشور للطلاب"), button:has-text("مسودة ومخفي")').count(),
+      await page.locator('button:has-text("Published to Students"), button:has-text("Draft & Hidden (Click to Publish)")').count(),
       0,
       'Student must not see course-publication toggle'
     );
@@ -650,13 +650,13 @@ describe('WP5-T4b Browser Suite: TA Material Parity, Link Materials (M-275) & 24
     await page.locator('h4:text-is("Published Lecture PDF")').waitFor({ state: 'visible', timeout: 5000 });
     assert.equal(await page.locator('button:has-text("Upload New Lecture")').count(), 0);
     assert.equal(await page.locator('button[title="Delete"]').count(), 0);
-    assert.equal(await page.locator('button[title*="نشر"], button[title*="مسودة"]').count(), 0);
+    assert.equal(await page.locator('button[title="Publish to students"], button[title="Switch to draft and hide from students"]').count(), 0);
 
     await page.locator('button:has-text("Tutorials & Labs")').first().click();
     await page.locator('h4:text-is("Published Tutorial PDF")').waitFor({ state: 'visible', timeout: 5000 });
     assert.equal(await page.locator('button:has-text("Upload New Tutorial")').count(), 0);
     assert.equal(await page.locator('button[title="Delete"]').count(), 0);
-    assert.equal(await page.locator('button[title*="نشر"], button[title*="مسودة"]').count(), 0);
+    assert.equal(await page.locator('button[title="Publish to students"], button[title="Switch to draft and hide from students"]').count(), 0);
 
     await context.close();
   });

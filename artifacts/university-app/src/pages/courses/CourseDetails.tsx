@@ -119,8 +119,6 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
     Record<number, CourseStudentSubmission | null | undefined>
   >({});
 
-  const isRTL = i18n.language === "ar";
-
   // Authorization checks
   const canManageRoster = useMemo(() => {
     return (
@@ -298,17 +296,23 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
       const res = await coursesService.deleteCourseMaterial(actualId, deleteMaterialTarget);
       if (res.success) {
         showToast(
-          isRTL ? "تم حذف الملف بنجاح" : "Material deleted successfully",
+          t("courses.deleteMaterialSuccess", "Material deleted successfully"),
           "success"
         );
         fetchCourseDetails();
         setDeleteMaterialTarget(null);
       } else {
-        showToast(res.message || "Failed to delete material", "error");
+        showToast(
+          res.message || t("courses.deleteMaterialError", "Failed to delete material"),
+          "error"
+        );
       }
     } catch (err: unknown) {
       logger.error("Error deleting material:", err);
-      const msg = err instanceof Error ? err.message : "Error deleting material";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : t("courses.deleteMaterialError", "Failed to delete material");
       showToast(msg, "error");
     } finally {
       setDeleteMaterialLoading(false);
@@ -409,7 +413,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
       const res = await coursesService.uploadCourseMaterial(actualId!, formData);
       if (res.success) {
         showToast(
-          isRTL ? "تم رفع الملف بنجاح" : "Material uploaded successfully",
+          t("courses.uploadSuccess", "Material uploaded successfully"),
           "success"
         );
         setIsUploadModalOpen(false);
@@ -419,12 +423,14 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         setExternalUrl("");
         fetchCourseDetails();
       } else {
-        setUploadError(res.message || "Failed to upload material");
+        setUploadError(
+          res.message || t("courses.uploadMaterialError", "Failed to upload material")
+        );
       }
     } catch (err: unknown) {
       logger.error("Upload error:", err);
       setUploadError(
-        isRTL ? "حدث خطأ أثناء رفع الملف" : "Failed to upload material"
+        t("courses.uploadMaterialError", "Failed to upload material")
       );
     } finally {
       setIsUploading(false);
@@ -465,9 +471,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         `/doctors/${unassignDoctorTarget.doctorId}/courses/${actualId}`
       );
       showToast(
-        isRTL
-          ? "تمت إزالة إسناد الدكتور بنجاح"
-          : "Unassigned doctor successfully",
+        t("courses.unassignDoctorSuccess", "Unassigned doctor successfully"),
         "success"
       );
       fetchCourseDetails();
@@ -475,9 +479,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
     } catch (err: unknown) {
       logger.error("Error unassigning doctor:", err);
       showToast(
-        isRTL
-          ? "حدث خطأ أثناء إزالة الإسناد"
-          : "Error unassigning doctor",
+        t("courses.unassignDoctorError", "Error unassigning doctor"),
         "error"
       );
     } finally {
@@ -497,9 +499,10 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         `/teaching-assistants/${unassignTATarget.taId}/courses/${actualId}`
       );
       showToast(
-        isRTL
-          ? "تمت إزالة إسناد المعيد بنجاح"
-          : "Unassigned teaching assistant successfully",
+        t(
+          "courses.unassignTASuccess",
+          "Unassigned teaching assistant successfully"
+        ),
         "success"
       );
       fetchCourseDetails();
@@ -507,9 +510,10 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
     } catch (err: unknown) {
       logger.error("Error unassigning TA:", err);
       showToast(
-        isRTL
-          ? "حدث خطأ أثناء إزالة الإسناد"
-          : "Error unassigning teaching assistant",
+        t(
+          "courses.unassignTAError",
+          "Error unassigning teaching assistant"
+        ),
         "error"
       );
     } finally {
@@ -540,14 +544,14 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         fetchCourseDetails();
       } else {
         showToast(
-          res.message || (isRTL ? "فشل سحب قيد الطالب" : "Failed to withdraw student"),
+          res.message || t("courses.withdrawError", "Failed to withdraw student"),
           "error"
         );
       }
     } catch (err: unknown) {
       logger.error("Error withdrawing student:", err);
       showToast(
-        isRTL ? "حدث خطأ أثناء سحب قيد الطالب" : "Error withdrawing student",
+        t("courses.withdrawError", "Failed to withdraw student"),
         "error"
       );
     } finally {
@@ -572,7 +576,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
     });
     if (res.success) {
       showToast(
-        isRTL ? "تم إنشاء التكليف بنجاح" : "Task created successfully",
+        t("tasks.createSuccess", "Task created successfully"),
         "success"
       );
       fetchCourseDetails();
@@ -679,7 +683,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           >
             <ArrowLeft
               size={18}
-              className={isRTL ? "ml-2 rotate-180 inline" : "mr-2 inline"}
+              className="me-2 inline rtl:rotate-180"
             />{" "}
             {t("common.back", "Back")}
           </button>
@@ -734,7 +738,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
                 className="p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white transition-colors mt-1"
                 title={t("common.back", "Back")}
               >
-                <ArrowLeft size={22} className={isRTL ? "rotate-180" : ""} />
+                <ArrowLeft size={22} className="rtl:rotate-180" />
               </button>
             )}
             <div>
@@ -792,7 +796,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           </div>
         </div>
 
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-primary-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -end-10 -bottom-10 w-64 h-64 bg-brand-primary-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Navigation Tabs */}
@@ -901,13 +905,15 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 text-[11px] font-bold">
               <CheckCircle2 size={14} />
               <span>
-                مُسندة (د. {assignedDoctors[0].firstName} {assignedDoctors[0].lastName})
+                {t("courses.assignedWithDoctor", {
+                  name: `${assignedDoctors[0].firstName} ${assignedDoctors[0].lastName}`,
+                })}
               </span>
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/50 text-[11px] font-bold">
               <AlertCircle size={14} />
-              <span>غير مسندة</span>
+              <span>{t("courses.unassigned", "Unassigned")}</span>
             </div>
           )}
 
@@ -921,19 +927,19 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
               }`}
               title={
                 course.isPublished !== false
-                  ? "المقرر منشور حالياً للطلاب - اضغط لإخفائه ووضعه كمسودة"
-                  : "المقرر مخفي كمسودة - اضغط لنشره رسمياً للطلاب"
+                  ? t("courses.publishedToggleTitle")
+                  : t("courses.draftToggleTitle")
               }
             >
               {course.isPublished !== false ? (
                 <>
                   <Eye size={16} />
-                  <span>المقرر منشور للطلاب 🟢</span>
+                  <span>{t("courses.publishedForStudents")}</span>
                 </>
               ) : (
                 <>
                   <EyeOff size={16} />
-                  <span>مسودة ومخفي 🔴 (انقر للنشر)</span>
+                  <span>{t("courses.draftClickToPublish")}</span>
                 </>
               )}
             </button>
@@ -948,12 +954,12 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
               {course.isPublished !== false ? (
                 <>
                   <CheckCircle2 size={14} />
-                  <span>مقرر منشور 🟢</span>
+                  <span>{t("courses.publishedCourseBadge")}</span>
                 </>
               ) : (
                 <>
                   <AlertCircle size={14} />
-                  <span>مقرر غير منشور (مسودة) 🔴</span>
+                  <span>{t("courses.unpublishedDraftBadge")}</span>
                 </>
               )}
             </div>
@@ -1011,7 +1017,6 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           lecturesCount={lectures.length}
           tutorialsCount={tutorials.length}
           canManageRoster={canManageRoster}
-          isRTL={isRTL}
           onAssignDoctor={() => setShowAssignDoctorModal(true)}
           onAssignTA={() => setShowAssignTAModal(true)}
           onUnassignDoctor={handleUnassignDoctor}
@@ -1188,11 +1193,9 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           itemName={withdrawTarget?.name || ""}
           title={t("courses.withdrawConfirmTitle", "Withdraw Student from Course")}
           subtitle={t("courses.withdrawConfirmSubtitle", "Confirm student withdrawal from this course")}
-          message={
-            isRTL
-              ? `هل أنت متأكد من سحب قيد الطالب (${withdrawTarget?.name}) من هذا المقرر؟ سيتم تغيير حالة القيد إلى منسحب.`
-              : `Are you sure you want to withdraw ${withdrawTarget?.name} from this course?`
-          }
+          message={t("courses.withdrawConfirmMessage", {
+            name: withdrawTarget?.name || "",
+          })}
           confirmLabel={t("courses.confirmWithdraw", "Confirm Withdrawal")}
           cancelLabel={t("common.cancel", "Cancel")}
           variant="danger"
@@ -1204,44 +1207,36 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
       {/* UNASSIGN DOCTOR CONFIRMATION MODAL */}
       <ConfirmDeleteModal
         isOpen={Boolean(unassignDoctorTarget)}
-        title={isRTL ? "تأكيد إلغاء إسناد الدكتور" : "Confirm Unassign Doctor"}
-        message={
-          isRTL
-            ? `هل أنت متأكد من إزالة إسناد د. ${unassignDoctorTarget?.doctorName} عن هذا المقرر؟`
-            : `Are you sure you want to unassign Dr. ${unassignDoctorTarget?.doctorName} from this course?`
-        }
+        title={t("courses.unassignDoctorConfirmTitle")}
+        message={t("courses.unassignDoctorConfirmMessage", {
+          name: unassignDoctorTarget?.doctorName || "",
+        })}
         onClose={() => !unassignActionLoading && setUnassignDoctorTarget(null)}
         onConfirm={confirmUnassignDoctor}
         loading={unassignActionLoading}
         variant="warning"
-        confirmLabel={isRTL ? "إلغاء الإسناد" : "Unassign"}
+        confirmLabel={t("courses.unassignAction")}
       />
 
       {/* UNASSIGN TA CONFIRMATION MODAL */}
       <ConfirmDeleteModal
         isOpen={Boolean(unassignTATarget)}
-        title={isRTL ? "تأكيد إلغاء إسناد المعيد" : "Confirm Unassign TA"}
-        message={
-          isRTL
-            ? `هل أنت متأكد من إزالة إسناد م. ${unassignTATarget?.taName} عن هذا المقرر؟`
-            : `Are you sure you want to unassign TA ${unassignTATarget?.taName} from this course?`
-        }
+        title={t("courses.unassignTAConfirmTitle")}
+        message={t("courses.unassignTAConfirmMessage", {
+          name: unassignTATarget?.taName || "",
+        })}
         onClose={() => !unassignActionLoading && setUnassignTATarget(null)}
         onConfirm={confirmUnassignTA}
         loading={unassignActionLoading}
         variant="warning"
-        confirmLabel={isRTL ? "إلغاء الإسناد" : "Unassign"}
+        confirmLabel={t("courses.unassignAction")}
       />
 
       {/* DELETE MATERIAL CONFIRMATION MODAL */}
       <ConfirmDeleteModal
         isOpen={Boolean(deleteMaterialTarget)}
-        title={isRTL ? "تأكيد حذف الملف التعليمي" : "Confirm Delete Material"}
-        message={
-          isRTL
-            ? "هل أنت متأكد من إغلاق وحذف هذا الملف الدراسي؟"
-            : "Are you sure you want to delete this material?"
-        }
+        title={t("courses.deleteMaterialConfirmTitle")}
+        message={t("courses.deleteMaterialConfirm")}
         onClose={() => !deleteMaterialLoading && setDeleteMaterialTarget(null)}
         onConfirm={confirmDeleteMaterial}
         loading={deleteMaterialLoading}

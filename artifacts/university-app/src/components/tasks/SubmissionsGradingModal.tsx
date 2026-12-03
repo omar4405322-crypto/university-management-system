@@ -106,10 +106,13 @@ const STATUS_OPTIONS: { value: SubmissionsStatus; labelKey: string; badgeVariant
 
 const PER_PAGE_OPTIONS = [25, 50, 100];
 
-const formatDate = (d: string | Date | null | undefined): string => {
+const formatDate = (
+  d: string | Date | null | undefined,
+  locale: string
+): string => {
   if (!d) return '';
   try {
-    return new Date(d).toLocaleString();
+    return new Date(d).toLocaleString(locale);
   } catch {
     return '';
   }
@@ -286,6 +289,7 @@ const SubmissionRow = memo(function SubmissionRowImpl({
   const destinationHostname = sub?.fileUrl
     ? getSubmissionDestinationHostname(sub.fileUrl)
     : null;
+  const dateLocale = i18n.language === 'ar' ? 'ar-EG' : 'en-US';
 
   return (
     <div className="py-4 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -298,7 +302,7 @@ const SubmissionRow = memo(function SubmissionRowImpl({
           {row.isSubmitted && sub ? (
             <>
               {' · '}
-              {t('tasks.submittedAt', { date: formatDate(sub.submittedAt) })}
+              {t('tasks.submittedAt', { date: formatDate(sub.submittedAt, dateLocale) })}
             </>
           ) : row.notSubmitted ? (
             <>
@@ -350,7 +354,7 @@ const SubmissionRow = memo(function SubmissionRowImpl({
         )}
       </div>
 
-      <div className="flex-1 lg:pl-4 lg:border-l lg:border-brand-border space-y-3">
+      <div className="flex-1 lg:ps-4 lg:border-s lg:border-brand-border space-y-3">
         {row.notSubmitted ? (
           <div className="rounded-xl border border-dashed border-brand-border bg-surface-subtle px-4 py-3 text-center">
             <p className="text-xs font-bold text-brand-text-muted">
@@ -522,7 +526,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
                 res?.error,
                 tRef.current,
                 languageRef.current,
-                res?.message || 'Failed to load submissions'
+                res?.message || tRef.current('tasks.loadSubmissionsError')
               )
             );
           }
@@ -533,7 +537,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
             e,
             tRef.current,
             languageRef.current,
-            e?.message ?? 'Failed to load submissions'
+            e?.message ?? tRef.current('tasks.loadSubmissionsError')
           )
         );
         setRows([]);
@@ -760,7 +764,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
         <div className="relative flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-text-muted"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-brand-text-muted"
           />
           <input
             type="text"
@@ -770,7 +774,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
               setPage(1);
             }}
             placeholder={t('tasks.searchSubmissions')}
-            className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-brand-border bg-brand-bg-card focus:outline-none focus:ring-2 focus:ring-brand-primary-500"
+            className="w-full ps-9 pe-3 py-2.5 text-sm rounded-xl border border-brand-border bg-brand-bg-card focus:outline-none focus:ring-2 focus:ring-brand-primary-500"
           />
         </div>
 
@@ -866,7 +870,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
               onClick={() => handlePageChange(page - 1)}
               className="py-1.5 px-2"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} className="rtl:rotate-180" />
             </Button>
             <div className="text-xs font-bold text-brand-text-secondary min-w-[80px] text-center">
               {pagination.page} / {totalPages}
@@ -878,7 +882,7 @@ const SubmissionsGradingModal: React.FC<SubmissionsGradingModalProps> = ({
               onClick={() => handlePageChange(page + 1)}
               className="py-1.5 px-2"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} className="rtl:rotate-180" />
             </Button>
           </div>
         </div>

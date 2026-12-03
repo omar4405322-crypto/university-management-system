@@ -33,7 +33,6 @@ export interface TasksTableProps {
   canManageTasks?: boolean;
   canGrade?: boolean;
   isStudent?: boolean;
-  isRTL: boolean;
   locale: string;
   isOverdue: (date: string) => boolean;
   onGrade: (task: TaskItem) => void;
@@ -54,7 +53,6 @@ export const TasksTable: React.FC<TasksTableProps> = ({
   canManageTasks = false,
   canGrade = false,
   isStudent = false,
-  isRTL,
   locale,
   isOverdue,
   onGrade,
@@ -96,31 +94,27 @@ export const TasksTable: React.FC<TasksTableProps> = ({
                 </button>
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500">
-                {isRTL ? "كود" : "Code"}
+                {t("tasks.tableCode", "Code")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500">
-                {isRTL ? "عنوان التكليف" : "Assignment Title"}
+                {t("tasks.taskTitle", "Assignment Title")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500">
-                {isRTL ? "المقرر" : "Course"}
+                {t("courses.course", "Course")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500 text-center">
-                {isRTL ? "النقاط" : "Points"}
+                {t("tasks.points", "Points")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500 text-center">
-                {isRTL ? "موعد التسليم" : "Due Date"}
+                {t("tasks.tableDueDate", "Due Date")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500 text-center">
                 {isDoctor
-                  ? isRTL
-                    ? "التسليمات"
-                    : "Submissions"
-                  : isRTL
-                    ? "الحالة"
-                    : "Status"}
+                  ? t("tasks.submissions", "Submissions")
+                  : t("tasks.tableStatus", "Status")}
               </TableHead>
               <TableHead className="p-2.5 font-bold text-slate-500 text-end pe-4">
-                {isRTL ? "الإجراءات" : "Actions"}
+                {t("common.actions", "Actions")}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -249,7 +243,7 @@ export const TasksTable: React.FC<TasksTableProps> = ({
 
                         >
                           <Eye size={12} />
-                          <span>{isRTL ? "رصد" : "Grade"}</span>
+                          <span>{t("tasks.gradeAction", "Grade")}</span>
                         </Button>
                       )}
                       {canManageTasks && (
